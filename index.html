@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AssoManager – Logiciel Caisse</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary: #6366F1;
+    --success: #10B981;
+    --danger: #EF4444;
+    --warning: #F59E0B;
+    --text: #0f172a;
+    --muted: #94a3b8;
+    --border: #f1f5f9;
+    --bg: #f8fafc;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--bg); display: flex; min-height: 100vh; color: var(--text); }
+
+  .sidebar { width: 240px; min-height: 100vh; background: #fff; border-right: 1px solid var(--border); display: flex; flex-direction: column; padding: 28px 16px; gap: 4px; flex-shrink: 0; box-shadow: 2px 0 20px rgba(0,0,0,0.04); }
+  .logo-wrap { padding: 0 12px 24px; border-bottom: 1px solid var(--border); margin-bottom: 12px; }
+  .logo { display: flex; align-items: center; gap: 10px; }
+  .logo-icon { width: 36px; height: 36px; border-radius: 10px; background: linear-gradient(135deg, #6366F1, #8B5CF6); display: flex; align-items: center; justify-content: center; font-size: 18px; }
+  .logo-text { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 18px; color: var(--text); }
+  .badge-bde { margin-top: 10px; padding: 8px 10px; background: var(--bg); border-radius: 10px; font-size: 12px; color: #64748b; }
+  .badge-bde span { color: var(--primary); font-weight: 700; }
+  .nav-item { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 12px; font-weight: 600; font-size: 14px; color: #64748b; cursor: pointer; transition: all 0.2s; text-decoration: none; }
+  .nav-item:hover { background: var(--bg); }
+  .nav-item.active { background: var(--primary); color: #fff; }
+  .nav-item .dot { margin-left: auto; width: 6px; height: 6px; border-radius: 50%; background: #a5f3fc; }
+  .nav-bottom { margin-top: auto; padding: 16px; background: linear-gradient(135deg, #6366F110, #8B5CF610); border-radius: 14px; }
+  .nav-bottom .label { font-size: 12px; font-weight: 700; color: var(--primary); margin-bottom: 4px; }
+  .nav-bottom .event-name { font-size: 13px; font-weight: 600; color: var(--text); }
+  .nav-bottom .event-sub { font-size: 12px; color: #64748b; }
+
+  .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+  .topbar { background: #fff; border-bottom: 1px solid var(--border); padding: 16px 32px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
+  .topbar-left h1 { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 800; color: var(--text); }
+  .topbar-left p { font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .topbar-right { display: flex; gap: 10px; }
+  .btn { padding: 10px 18px; border-radius: 12px; font-family: 'DM Sans', sans-serif; font-weight: 700; font-size: 13px; cursor: pointer; border: none; }
+  .btn-primary { background: linear-gradient(135deg, var(--primary), #8B5CF6); color: #fff; box-shadow: 0 4px 15px #6366F140; }
+  .btn-outline { background: #fff; color: var(--primary); border: 1.5px solid var(--primary); }
+
+  .caisse-layout { display: flex; flex: 1; overflow: hidden; }
+  .produits-panel { flex: 1; padding: 32px; overflow-y: auto; }
+
+  /* SCREEN CATEGORIES */
+  #screen-categories { display: flex; flex-direction: column; gap: 24px; }
+  .screen-title { font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 800; color: var(--text); }
+  .screen-sub { font-size: 14px; color: var(--muted); margin-top: -16px; }
+
+  .categories-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
+
+  .category-card { background: #fff; border-radius: 20px; padding: 32px 20px; display: flex; flex-direction: column; align-items: center; gap: 12px; cursor: pointer; border: 2px solid transparent; transition: all 0.2s; box-shadow: 0 2px 15px rgba(0,0,0,0.05); text-align: center; }
+  .category-card:hover { transform: translateY(-4px); box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+  .cat-sans-alcool:hover { border-color: #6366F1; }
+  .cat-alcool:hover { border-color: #8B5CF6; }
+  .cat-nourriture:hover { border-color: #F59E0B; }
+  .cat-merch:hover { border-color: #10B981; }
+
+  .cat-icon-wrap { width: 72px; height: 72px; border-radius: 20px; display: flex; align-items: center; justify-content: center; font-size: 36px; }
+  .cat-sans-alcool .cat-icon-wrap { background: #EEF2FF; }
+  .cat-alcool .cat-icon-wrap { background: #F5F3FF; }
+  .cat-nourriture .cat-icon-wrap { background: #FFFBEB; }
+  .cat-merch .cat-icon-wrap { background: #ECFDF5; }
+
+  .cat-name { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 800; color: var(--text); }
+  .cat-count { font-size: 12px; color: var(--muted); }
+  .cat-alert { font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 20px; background: #FEF2F2; color: var(--danger); }
+
+  /* SCREEN PRODUITS */
+  #screen-produits { display: none; flex-direction: column; gap: 20px; }
+  .produits-header { display: flex; align-items: center; gap: 16px; }
+  .back-btn { display: flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: 10px; background: #fff; border: 1.5px solid var(--border); font-size: 13px; font-weight: 600; color: #64748b; cursor: pointer; transition: all 0.2s; }
+  .back-btn:hover { border-color: var(--primary); color: var(--primary); }
+  .produits-header-info h2 { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 800; }
+  .produits-header-info p { font-size: 13px; color: var(--muted); }
+
+  .produits-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
+  .produit-card { background: #fff; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; align-items: center; gap: 8px; cursor: pointer; border: 2px solid transparent; transition: all 0.2s; box-shadow: 0 2px 10px rgba(0,0,0,0.05); position: relative; }
+  .produit-card:hover { border-color: var(--primary); transform: translateY(-2px); }
+  .produit-card.unavailable { opacity: 0.45; cursor: not-allowed; pointer-events: none; }
+  .produit-emoji { font-size: 32px; }
+  .produit-name { font-size: 13px; font-weight: 600; color: var(--text); text-align: center; }
+  .produit-price { font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 800; color: var(--primary); }
+  .produit-stock { font-size: 11px; color: var(--muted); }
+  .produit-stock.low { color: var(--danger); font-weight: 600; }
+  .badge-conservable { position: absolute; top: 8px; right: 8px; font-size: 9px; font-weight: 700; padding: 2px 6px; border-radius: 20px; background: #EDE9FE; color: #7C3AED; }
+
+  /* PANIER */
+  .panier-panel { width: 340px; background: #fff; border-left: 1px solid var(--border); display: flex; flex-direction: column; flex-shrink: 0; }
+  .panier-header { padding: 20px 24px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+  .panier-header h2 { font-family: 'Syne', sans-serif; font-size: 17px; font-weight: 800; }
+  .panier-count { background: var(--primary); color: #fff; font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 20px; }
+  .panier-items { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+  .panier-item { background: var(--bg); border-radius: 12px; padding: 12px; display: flex; align-items: center; gap: 10px; }
+  .panier-item-emoji { font-size: 22px; }
+  .panier-item-info { flex: 1; }
+  .panier-item-name { font-size: 13px; font-weight: 600; color: var(--text); }
+  .panier-item-price { font-size: 12px; color: var(--muted); }
+  .panier-item-qty { display: flex; align-items: center; gap: 8px; }
+  .qty-btn { width: 26px; height: 26px; border-radius: 8px; border: 1.5px solid var(--border); background: #fff; font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-weight: 700; transition: all 0.15s; }
+  .qty-btn:hover { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .qty-value { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 15px; min-width: 20px; text-align: center; }
+  .panier-item-total { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 14px; min-width: 50px; text-align: right; }
+  .panier-footer { padding: 20px 24px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 10px; }
+  .panier-total-line { display: flex; justify-content: space-between; align-items: center; }
+  .panier-total-label { font-size: 13px; color: var(--muted); }
+  .panier-total-value { font-family: 'Syne', sans-serif; font-size: 28px; font-weight: 800; }
+  .btn-paiement { width: 100%; padding: 16px; border-radius: 16px; background: linear-gradient(135deg, var(--primary), #8B5CF6); color: #fff; font-family: 'DM Sans', sans-serif; font-weight: 700; font-size: 16px; cursor: pointer; border: none; box-shadow: 0 6px 20px #6366F140; display: flex; align-items: center; justify-content: center; gap: 10px; }
+  .signaler-btn { width: 100%; padding: 10px; border-radius: 12px; background: #FFFBEB; color: var(--warning); font-family: 'DM Sans', sans-serif; font-weight: 600; font-size: 13px; cursor: pointer; border: 1.5px solid #FDE68A; display: flex; align-items: center; justify-content: center; gap: 6px; }
+  .btn-vider { width: 100%; padding: 10px; border-radius: 12px; background: #FEF2F2; color: var(--danger); font-family: 'DM Sans', sans-serif; font-weight: 600; font-size: 13px; cursor: pointer; border: none; }
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="logo-wrap">
+    <div class="logo">
+      <div class="logo-icon">🎉</div>
+      <span class="logo-text">AssoManager</span>
+    </div>
+    <div class="badge-bde">BDE Épita Lyon · <span>Admin</span></div>
+  </div>
+  <a class="nav-item" href="#">🏠 Dashboard</a>
+  <a class="nav-item" href="#">📅 Événements</a>
+  <a class="nav-item active" href="#">🛒 Caisse <span class="dot"></span></a>
+  <a class="nav-item" href="#">📦 Stocks</a>
+  <a class="nav-item" href="#">💰 Trésorerie</a>
+  <a class="nav-item" href="#">👥 Membres</a>
+  <div class="nav-bottom">
+    <div class="label">⚡ Prochain événement</div>
+    <div class="event-name">Soirée Halloween</div>
+    <div class="event-sub">dans 3 jours · 87/100 places</div>
+  </div>
+</aside>
+
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-left">
+      <h1>🛒 Logiciel Caisse</h1>
+      <p id="topbar-sub">Soirée Halloween · Sélectionne une catégorie</p>
+    </div>
+    <div class="topbar-right">
+      <button class="btn btn-outline">📊 Récapitulatif</button>
+      <button class="btn btn-primary">＋ Nouveau produit</button>
+    </div>
+  </div>
+
+  <div class="caisse-layout">
+    <div class="produits-panel">
+
+      <!-- ECRAN 1 : CATEGORIES -->
+      <div id="screen-categories">
+        <div class="screen-title">Quelle catégorie ?</div>
+        <div class="screen-sub">Sélectionne une catégorie pour afficher les produits disponibles</div>
+        <div class="categories-grid">
+          <div class="category-card cat-sans-alcool" onclick="showProduits('sans-alcool')">
+            <div class="cat-icon-wrap">🥤</div>
+            <div class="cat-name">Sans alcool</div>
+            <div class="cat-count">3 produits disponibles</div>
+          </div>
+          <div class="category-card cat-alcool" onclick="showProduits('alcool')">
+            <div class="cat-icon-wrap">🍾</div>
+            <div class="cat-name">Avec alcool</div>
+            <div class="cat-count">3 produits disponibles</div>
+            <div class="cat-alert">⚠️ 1 alerte stock</div>
+          </div>
+          <div class="category-card cat-nourriture" onclick="showProduits('nourriture')">
+            <div class="cat-icon-wrap">🍕</div>
+            <div class="cat-name">Nourriture</div>
+            <div class="cat-count">2 produits disponibles</div>
+            <div class="cat-alert">⚠️ 1 alerte stock</div>
+          </div>
+          <div class="category-card cat-merch" onclick="showProduits('merch')">
+            <div class="cat-icon-wrap">👕</div>
+            <div class="cat-name">Merch</div>
+            <div class="cat-count">2 produits disponibles</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ECRAN 2 : PRODUITS -->
+      <div id="screen-produits">
+        <div class="produits-header">
+          <button class="back-btn" onclick="showCategories()">← Catégories</button>
+          <div class="produits-header-info">
+            <h2 id="cat-title"></h2>
+            <p id="cat-subtitle"></p>
+          </div>
+        </div>
+        <div class="produits-grid" id="produits-grid"></div>
+      </div>
+
+    </div>
+
+    <!-- PANIER -->
+    <div class="panier-panel">
+      <div class="panier-header">
+        <h2>Panier</h2>
+        <span class="panier-count">3 articles</span>
+      </div>
+      <div class="panier-items">
+        <div class="panier-item">
+          <span class="panier-item-emoji">🍺</span>
+          <div class="panier-item-info">
+            <div class="panier-item-name">Bière Heineken</div>
+            <div class="panier-item-price">3,00 € / unité</div>
+          </div>
+          <div class="panier-item-qty">
+            <button class="qty-btn">−</button>
+            <span class="qty-value">2</span>
+            <button class="qty-btn">+</button>
+          </div>
+          <span class="panier-item-total">6,00 €</span>
+        </div>
+        <div class="panier-item">
+          <span class="panier-item-emoji">🥔</span>
+          <div class="panier-item-info">
+            <div class="panier-item-name">Chips Lays</div>
+            <div class="panier-item-price">1,50 € / unité</div>
+          </div>
+          <div class="panier-item-qty">
+            <button class="qty-btn">−</button>
+            <span class="qty-value">1</span>
+            <button class="qty-btn">+</button>
+          </div>
+          <span class="panier-item-total">1,50 €</span>
+        </div>
+        <div class="panier-item">
+          <span class="panier-item-emoji">🥤</span>
+          <div class="panier-item-info">
+            <div class="panier-item-name">Coca-Cola 33cl</div>
+            <div class="panier-item-price">2,00 € / unité</div>
+          </div>
+          <div class="panier-item-qty">
+            <button class="qty-btn">−</button>
+            <span class="qty-value">1</span>
+            <button class="qty-btn">+</button>
+          </div>
+          <span class="panier-item-total">2,00 €</span>
+        </div>
+      </div>
+      <div class="panier-footer">
+        <div class="panier-total-line">
+          <span class="panier-total-label">Total</span>
+          <span class="panier-total-value">9,50 €</span>
+        </div>
+        <button class="btn-paiement">💳 Paiement SumUp</button>
+        <button class="signaler-btn">⚠️ Signaler bouteille vide</button>
+        <button class="btn-vider">🗑 Vider le panier</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const data = {
+  'sans-alcool': { title: 'Sans alcool', subtitle: '3 produits disponibles', produits: [
+    { emoji: '🥤', name: 'Coca-Cola 33cl', price: '2,00 €', stock: '3 restants', low: true, conservable: false },
+    { emoji: '💧', name: 'Eau Evian 50cl', price: '1,50 €', stock: '24 restants', low: false, conservable: false },
+    { emoji: '🍊', name: "Jus d'orange", price: '2,50 €', stock: '12 restants', low: false, conservable: false },
+  ]},
+  'alcool': { title: 'Avec alcool', subtitle: '3 produits disponibles', produits: [
+    { emoji: '🍶', name: 'Vodka Smirnoff', price: '5,00 €', stock: '1 restant', low: true, conservable: true },
+    { emoji: '🍺', name: 'Bière Heineken', price: '3,00 €', stock: '48 restants', low: false, conservable: false },
+    { emoji: '🍷', name: 'Rosé Côtes de Provence', price: '4,00 €', stock: '6 restants', low: false, conservable: true },
+  ]},
+  'nourriture': { title: 'Nourriture', subtitle: '2 produits disponibles', produits: [
+    { emoji: '🥔', name: 'Chips Lays', price: '1,50 €', stock: '5 restants', low: true, conservable: false },
+    { emoji: '🥜', name: 'Cacahuètes', price: '1,00 €', stock: '18 restants', low: false, conservable: false },
+    { emoji: '🧃', name: 'Ice Tea Pêche', price: '2,00 €', stock: 'Indisponible', low: true, conservable: false, unavailable: true },
+  ]},
+  'merch': { title: 'Merch', subtitle: '2 produits disponibles', produits: [
+    { emoji: '👕', name: 'T-shirt BDE', price: '15,00 €', stock: '10 restants', low: false, conservable: false },
+    { emoji: '🧢', name: 'Casquette BDE', price: '10,00 €', stock: '6 restants', low: false, conservable: false },
+  ]},
+};
+
+function showProduits(cat) {
+  const d = data[cat];
+  document.getElementById('screen-categories').style.display = 'none';
+  const sp = document.getElementById('screen-produits');
+  sp.style.display = 'flex';
+  sp.style.flexDirection = 'column';
+  document.getElementById('cat-title').textContent = d.title;
+  document.getElementById('cat-subtitle').textContent = d.subtitle;
+  document.getElementById('topbar-sub').textContent = `Soirée Halloween · ${d.title}`;
+  document.getElementById('produits-grid').innerHTML = d.produits.map(p => `
+    <div class="produit-card ${p.unavailable ? 'unavailable' : ''}">
+      ${p.conservable ? '<span class="badge-conservable">Conservable</span>' : ''}
+      <span class="produit-emoji">${p.emoji}</span>
+      <span class="produit-name">${p.name}</span>
+      <span class="produit-price">${p.price}</span>
+      <span class="produit-stock ${p.low ? 'low' : ''}">${p.stock}</span>
+    </div>`).join('');
+}
+
+function showCategories() {
+  document.getElementById('screen-produits').style.display = 'none';
+  document.getElementById('screen-categories').style.display = 'flex';
+  document.getElementById('topbar-sub').textContent = 'Soirée Halloween · Sélectionne une catégorie';
+}
+</script>
+</body>
+</html>
